@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gmail Alias Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono:wght@400&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(0, 20, 0, 0.8);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .title {
+            font-size: 2.5em;
+            text-shadow: 0 0 20px #00ff00;
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #00ff00; }
+            to { text-shadow: 0 0 30px #00ff00, 0 0 40px #00ff00; }
+        }
+        
+        .subtitle {
+            color: #66ff66;
+            font-size: 1em;
+            opacity: 0.8;
+        }
+        
+        .input-section {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .input-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .email-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.1em;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            color: #00ff00;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .email-input:focus {
+            border-color: #66ff66;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+        
+        .email-input::placeholder {
+            color: #666;
+        }
+        
+        .generate-btn {
+            background: linear-gradient(45deg, #00ff00, #66ff66);
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1em;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+            text-transform: uppercase;
+        }
+        
+        .generate-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.6);
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #00ff00;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            color: #66ff66;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            text-decoration: underline;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: "▶ ";
+            color: #00ff00;
+            margin-right: 10px;
+        }
+        
+        .alias-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 10px;
+        }
+        
+        .alias-item {
+            background: rgba(0, 50, 0, 0.3);
+            border: 1px solid #004400;
+            border-radius: 4px;
+            padding: 12px;
+            font-size: 0.9em;
+            word-break: break-all;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .alias-item:hover {
+            background: rgba(0, 100, 0, 0.3);
+            border-color: #00ff00;
+            transform: scale(1.02);
+        }
+        
+        .alias-item:active {
+            transform: scale(0.98);
+        }
+        
+        .copy-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 255, 0, 0.9);
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            z-index: 1000;
+            transform: translateX(300px);
+            transition: transform 0.3s ease;
+        }
+        
+        .copy-notification.show {
+            transform: translateX(0);
+        }
+        
+        .info-box {
+            background: rgba(0, 100, 100, 0.1);
+            border: 1px solid #00cccc;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #00cccc;
+        }
+        
+        .terminal-cursor {
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .title {
+                font-size: 2em;
+            }
+            
+            .generate-btn {
+                margin-left: 0;
+                margin-top: 10px;
+                width: 100%;
+            }
+            
+            .alias-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas class="matrix-bg" id="matrix"></canvas>
+    
+    <div class="container">
+        <div class="header">
+            <h1 class="title">GMAIL ALIAS GENERATOR<span class="terminal-cursor">_</span></h1>
+            <p class="subtitle">[SISTEMA DI GENERAZIONE ALIAS AVANZATO]</p>
+        </div>
+        
+        <div class="info-box">
+            <strong>INFO:</strong> Gli alias Gmail utilizzano punti e simboli + per creare variazioni dello stesso indirizzo. 
+            Tutti gli alias ricevono email nella stessa casella di posta.
+        </div>
+        
+        <div class="input-section">
+            <div class="input-container">
+                <input type="email" class="email-input" id="emailInput" placeholder="inserisci.email@gmail.com">
+                <button class="generate-btn" onclick="generateAliases()">GENERA ALIAS</button>
+            </div>
+        </div>
+        
+        <div class="results" id="results">
+            <div class="section">
+                <h3 class="section-title">Alias con Punti (Dot Variations)</h3>
+                <div class="alias-list" id="dotAliases"></div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">Alias con + (Plus Addressing)</h3>
+                <div class="alias-list" id="plusAliases"></div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title">Combinazioni Avanzate</h3>
+                <div class="alias-list" id="advancedAliases"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="copy-notification" id="copyNotification">
+        ALIAS COPIATO NEGLI APPUNTI!
+    </div>
+
+    <script>
+        // Matrix background effect
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const matrix = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789@#$%^&*()*&^%+-/~{[|]}";
+        const matrixArray = matrix.split("");
+
+        const fontSize = 10;
+        const columns = canvas.width / fontSize;
+
+        const drops = [];
+        for(let x = 0; x < columns; x++) {
+            drops[x] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#0F0';
+            ctx.font = fontSize + 'px monospace';
+
+            for(let i = 0; i < drops.length; i++) {
+                const text = matrixArray[Math.floor(Math.random() * matrixArray.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        // Email processing functions
+        function generateDotVariations(localPart) {
+            const variations = new Set();
+            const chars = localPart.split('');
+            const positions = [];
+            
+            // Find possible dot positions (between letters, not at start/end)
+            for(let i = 1; i < chars.length; i++) {
+                if(chars[i-1] !== '.' && chars[i] !== '.') {
+                    positions.push(i);
+                }
+            }
+            
+            // Generate all combinations
+            const totalCombinations = Math.pow(2, positions.length);
+            for(let i = 0; i < Math.min(totalCombinations, 50); i++) {
+                let variation = chars.slice();
+                let offset = 0;
+                
+                for(let j = 0; j < positions.length; j++) {
+                    if(i & (1 << j)) {
+                        variation.splice(positions[j] + offset, 0, '.');
+                        offset++;
+                    }
+                }
+                variations.add(variation.join(''));
+            }
+            
+            return Array.from(variations).filter(v => v !== localPart);
+        }
+
+        function generatePlusVariations(localPart) {
+            const commonTags = [
+                'work', 'personal', 'shopping', 'newsletter', 'social', 'spam',
+                'test', 'temp', 'backup', 'main', 'business', 'family',
+                'finance', 'travel', 'gaming', 'study', 'dev', 'music',
+                '2024', '2025', 'new', 'old', 'primary', 'secondary'
+            ];
+            
+            return commonTags.map(tag => `${localPart}+${tag}`);
+        }
+
+        function generateAdvancedCombinations(localPart) {
+            const combinations = [];
+            const dotVariations = generateDotVariations(localPart).slice(0, 5);
+            const plusTags = ['work', 'test', 'new', 'backup'];
+            
+            dotVariations.forEach(dot => {
+                plusTags.forEach(tag => {
+                    combinations.push(`${dot}+${tag}`);
+                });
+            });
+            
+            return combinations.slice(0, 20);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const notification = document.getElementById('copyNotification');
+                notification.classList.add('show');
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 2000);
+            });
+        }
+
+        function createAliasElement(alias, domain) {
+            const fullEmail = `${alias}@${domain}`;
+            const element = document.createElement('div');
+            element.className = 'alias-item';
+            element.textContent = fullEmail;
+            element.onclick = () => copyToClipboard(fullEmail);
+            return element;
+        }
+
+        function generateAliases() {
+            const emailInput = document.getElementById('emailInput');
+            const email = emailInput.value.trim().toLowerCase();
+            
+            if(!email.includes('@gmail.com')) {
+                alert('Inserisci un indirizzo Gmail valido!');
+                return;
+            }
+            
+            const [localPart, domain] = email.split('@');
+            
+            // Clear previous results
+            document.getElementById('dotAliases').innerHTML = '';
+            document.getElementById('plusAliases').innerHTML = '';
+            document.getElementById('advancedAliases').innerHTML = '';
+            
+            // Generate dot variations
+            const dotVariations = generateDotVariations(localPart);
+            const dotContainer = document.getElementById('dotAliases');
+            dotVariations.forEach(alias => {
+                dotContainer.appendChild(createAliasElement(alias, domain));
+            });
+            
+            // Generate plus variations
+            const plusVariations = generatePlusVariations(localPart);
+            const plusContainer = document.getElementById('plusAliases');
+            plusVariations.forEach(alias => {
+                plusContainer.appendChild(createAliasElement(alias, domain));
+            });
+            
+            // Generate advanced combinations
+            const advancedCombinations = generateAdvancedCombinations(localPart);
+            const advancedContainer = document.getElementById('advancedAliases');
+            advancedCombinations.forEach(alias => {
+                advancedContainer.appendChild(createAliasElement(alias, domain));
+            });
+            
+            // Show results
+            document.getElementById('results').classList.add('show');
+        }
+
+        // Enter key support
+        document.getElementById('emailInput').addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') {
+                generateAliases();
+            }
+        });
+
+        // Responsive canvas
+        window.addEventListener('resize', function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
